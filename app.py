@@ -508,7 +508,7 @@ def main() -> None:
         run_clicked = st.button(
             "Run Detection Pipeline",
             type="primary",
-            use_container_width=True,
+            width="stretch",
         )
 
     # Determine whether to run on startup or when Run Detection Pipeline is clicked
@@ -615,15 +615,15 @@ def main() -> None:
         # 2x2 Interactive Plotly Charts
         row1_col1, row1_col2 = st.columns(2)
         with row1_col1:
-            st.plotly_chart(make_raw_chart(res), use_container_width=True)
+            st.plotly_chart(make_raw_chart(res), width="stretch")
         with row1_col2:
-            st.plotly_chart(make_flattened_chart(res), use_container_width=True)
+            st.plotly_chart(make_flattened_chart(res), width="stretch")
 
         row2_col1, row2_col2 = st.columns(2)
         with row2_col1:
-            st.plotly_chart(make_bls_chart(res), use_container_width=True)
+            st.plotly_chart(make_bls_chart(res), width="stretch")
         with row2_col2:
-            st.plotly_chart(make_phase_folded_chart(res), use_container_width=True)
+            st.plotly_chart(make_phase_folded_chart(res), width="stretch")
 
     with tab2:
         metrics = load_metrics()
@@ -661,12 +661,12 @@ def main() -> None:
             with eval_col1:
                 st.plotly_chart(
                     make_confusion_matrix_chart(metrics["confusion_matrix"]),
-                    use_container_width=True,
+                    width="stretch",
                 )
             with eval_col2:
                 st.plotly_chart(
                     make_training_curves_chart(metrics["training_history"]),
-                    use_container_width=True,
+                    width="stretch",
                 )
 
         st.subheader("4-Stage Scientific Pipeline & Dual-View 1D CNN Architecture")
