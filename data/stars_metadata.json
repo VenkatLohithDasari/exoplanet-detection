@@ -1,0 +1,80 @@
+[
+  {
+    "name": "Kepler-8",
+    "query": "Kepler-8",
+    "kepid": 6922244,
+    "quarter": 2,
+    "stellar_radius_solar": 1.486,
+    "label": 1,
+    "ground_truth": "Confirmed Exoplanet",
+    "description": "F8V host star orbited by Hot Jupiter Kepler-8b (P \u2248 3.52 d, ~1.42 R_J).",
+    "n_points": 4075,
+    "time_span_days": 88.7,
+    "csv_file": "kepler_8.csv"
+  },
+  {
+    "name": "Kepler-7",
+    "query": "Kepler-7",
+    "kepid": 5780885,
+    "quarter": 2,
+    "stellar_radius_solar": 1.966,
+    "label": 1,
+    "ground_truth": "Confirmed Exoplanet",
+    "description": "Evolved subgiant orbited by low-density Hot Jupiter Kepler-7b (P \u2248 4.89 d).",
+    "n_points": 4075,
+    "time_span_days": 88.7,
+    "csv_file": "kepler_7.csv"
+  },
+  {
+    "name": "Kepler-4",
+    "query": "Kepler-4",
+    "kepid": 11853905,
+    "quarter": 2,
+    "stellar_radius_solar": 1.487,
+    "label": 1,
+    "ground_truth": "Confirmed Exoplanet",
+    "description": "G0 star hosting Neptune-sized planet Kepler-4b (P \u2248 3.21 d, ~4.0 R_Earth).",
+    "n_points": 4075,
+    "time_span_days": 88.7,
+    "csv_file": "kepler_4.csv"
+  },
+  {
+    "name": "Kepler-10",
+    "query": "Kepler-10",
+    "kepid": 11904151,
+    "quarter": 2,
+    "stellar_radius_solar": 1.056,
+    "label": 1,
+    "ground_truth": "Confirmed Exoplanet",
+    "description": "Sun-like star hosting rocky Super-Earth Kepler-10b (P \u2248 0.84 d, ~1.47 R_Earth).",
+    "n_points": 4075,
+    "time_span_days": 88.7,
+    "csv_file": "kepler_10.csv"
+  },
+  {
+    "name": "KIC 1026032 (Eclipsing Binary)",
+    "query": "KIC 1026032",
+    "kepid": 1026032,
+    "quarter": 3,
+    "stellar_radius_solar": 0.704,
+    "label": 0,
+    "ground_truth": "False Positive (Eclipsing Binary)",
+    "description": "Known Kepler detached eclipsing binary exhibiting V-shaped eclipses and secondary dips.",
+    "n_points": 4140,
+    "time_span_days": 89.27,
+    "csv_file": "kic_1026032_eclipsing_binary.csv"
+  },
+  {
+    "name": "KIC 8006161 (Quiet Solar Analog)",
+    "query": "KIC 8006161",
+    "kepid": 8006161,
+    "quarter": 2,
+    "stellar_radius_solar": 0.93,
+    "label": 0,
+    "ground_truth": "Non-Transiting Star",
+    "description": "Bright, quiet G-type solar analog observed for asteroseismology with no transiting planets.",
+    "n_points": 4075,
+    "time_span_days": 88.7,
+    "csv_file": "kic_8006161_quiet_solar_analog.csv"
+  }
+]
