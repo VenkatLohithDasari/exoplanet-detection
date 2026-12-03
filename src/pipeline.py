@@ -181,10 +181,11 @@ def run_bls(
     time: np.ndarray,
     flat_flux: np.ndarray,
     min_period: float = 0.5,
-    max_period: float = 35.0,
-    n_durations: int = 12,
+    max_period: float = 25.0,
+    n_durations: int = 8,
+    frequency_factor: float = 12.0,
 ) -> dict[str, Any]:
-    """Run Box Least Squares (BLS) periodogram and extract peak transit parameters."""
+    """Run Box Least Squares (BLS) periodogram with coarse scan + local peak refinement."""
     span = float(time[-1] - time[0])
     if span <= 0.5:
         raise ValueError(f"Time baseline ({span:.3f} d) is too short for BLS period search.")
@@ -196,38 +197,70 @@ def run_bls(
         eff_min = max(0.1, 0.1 * span)
         eff_max = max(eff_min * 2.0, 0.8 * span)
 
-    max_dur = min(0.30, 0.45 * eff_min)
-    min_dur = min(0.02, 0.25 * max_dur)
+    max_dur = min(0.28, 0.45 * eff_min)
+    min_dur = min(0.035, 0.25 * max_dur)
     durations = np.linspace(min_dur, max_dur, n_durations)
 
-    bls = BoxLeastSquares(time, flat_flux)
-    periodogram = bls.autopower(
+    med_flux = float(np.median(flat_flux))
+    mad_sigma = 1.4826 * float(np.median(np.abs(flat_flux - med_flux)))
+    sigma_est = max(mad_sigma, 1e-5)
+    dy = np.full_like(flat_flux, sigma_est, dtype=np.float64)
+
+    bls = BoxLeastSquares(time, flat_flux, dy=dy)
+    coarse = bls.autopower(
         durations,
         minimum_period=eff_min,
         maximum_period=eff_max,
-        frequency_factor=5.0,
+        frequency_factor=frequency_factor,
         objective="snr",
     )
 
-    power = np.asarray(periodogram.power, dtype=np.float64)
-    periods = np.asarray(periodogram.period, dtype=np.float64)
-    power_clean = np.nan_to_num(power, nan=0.0, posinf=0.0, neginf=0.0)
-    best_idx = int(np.argmax(power_clean))
+    coarse_power = np.nan_to_num(np.asarray(coarse.power, dtype=np.float64), nan=0.0, posinf=0.0, neginf=0.0)
+    coarse_periods = np.asarray(coarse.period, dtype=np.float64)
 
-    best_period = float(periods[best_idx])
-    best_t0 = float(periodogram.transit_time[best_idx])
-    best_duration = float(periodogram.duration[best_idx])
-    best_snr = float(power_clean[best_idx])
+    # Refine locally around the peak coarse period for exact t0, duration, and period
+    coarse_idx = int(np.argmax(coarse_power))
+    p_guess = float(coarse_periods[coarse_idx])
+    fine_min = max(eff_min, p_guess * 0.97)
+    fine_max = min(eff_max, p_guess * 1.03)
+    fine = bls.autopower(
+        np.linspace(min_dur, max_dur, 12),
+        minimum_period=fine_min,
+        maximum_period=fine_max,
+        frequency_factor=1.0,
+        objective="snr",
+    )
+
+    fine_power = np.nan_to_num(np.asarray(fine.power, dtype=np.float64), nan=0.0, posinf=0.0, neginf=0.0)
+    fine_periods = np.asarray(fine.period, dtype=np.float64)
+    best_idx = int(np.argmax(fine_power))
+
+    best_period = float(fine_periods[best_idx])
+    best_t0 = float(fine.transit_time[best_idx])
+    best_duration = float(fine.duration[best_idx])
+    best_snr = float(fine_power[best_idx])
 
     stats = bls.compute_stats(best_period, best_duration, best_t0)
-    raw_depth = stats.get("depth", [periodogram.depth[best_idx]])
+    raw_depth = stats.get("depth", [fine.depth[best_idx]])
     best_depth = float(raw_depth[0] if np.ndim(raw_depth) > 0 else raw_depth)
     if not np.isfinite(best_depth) or best_depth < 0.0:
-        best_depth = max(float(periodogram.depth[best_idx]), 0.0)
+        best_depth = max(float(fine.depth[best_idx]), 0.0)
+
+    # Downsample coarse periodogram to <= 6,000 points while keeping the exact peak
+    if len(coarse_periods) > 6000:
+        step = max(len(coarse_periods) // 6000, 1)
+        idx_keep = np.arange(0, len(coarse_periods), step)
+        if coarse_idx not in idx_keep:
+            idx_keep = np.sort(np.append(idx_keep, coarse_idx))
+        plot_periods = coarse_periods[idx_keep]
+        plot_power = coarse_power[idx_keep]
+    else:
+        plot_periods = coarse_periods
+        plot_power = coarse_power
 
     return {
-        "periods": periods,
-        "power": power_clean,
+        "periods": plot_periods,
+        "power": plot_power,
         "best_period": best_period,
         "best_t0": best_t0,
         "best_duration": best_duration,

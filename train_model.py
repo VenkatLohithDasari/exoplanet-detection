@@ -268,11 +268,13 @@ def _build_glitch_sample(
     if kind == "step":
         flux[idx0:] -= amp
     elif kind == "spike":
-        n_spikes = int(rng.integers(1, 4))
-        for _ in range(n_spikes):
+        width = int(rng.integers(1, 3))
+        flux[idx0 : idx0 + width] -= amp * float(rng.uniform(0.8, 1.5))
+        n_extra = int(rng.integers(0, 3))
+        for _ in range(n_extra):
             s_idx = int(rng.integers(10, len(t) - 10))
-            width = int(rng.integers(1, 4))
-            flux[s_idx : s_idx + width] -= amp * float(rng.uniform(0.6, 1.5))
+            w_extra = int(rng.integers(1, 3))
+            flux[s_idx : s_idx + w_extra] -= amp * float(rng.uniform(0.5, 1.2))
     else:
         # Sharp drop followed by exponential recovery (thermal/pixel sensitivity drop)
         tau = float(rng.uniform(0.2, 2.5))
@@ -280,9 +282,9 @@ def _build_glitch_sample(
         flux[idx0:] -= amp * np.exp(-dt / tau)
 
     flat, _ = flatten_light_curve(t, flux)
-    period = float(rng.uniform(1.0, 15.0))
+    period = float(rng.uniform(2.0, 24.0))
     t0 = float(t[idx0])
-    dur = float(rng.uniform(0.05, 0.20))
+    dur = float(rng.uniform(0.035, 0.16))
     phase, phase_flux = phase_fold(t, flat, period, t0)
     views = generate_views(phase, phase_flux, period, dur)
     return views["global_view"], views["local_view"]
@@ -298,7 +300,7 @@ def _build_pure_noise_sample(
     flat, _ = flatten_light_curve(t, flux)
 
     if use_bls_centering:
-        bls_res = run_bls(t, flat, min_period=0.5, max_period=20.0, n_durations=6)
+        bls_res = run_bls(t, flat, min_period=0.5, max_period=20.0, n_durations=6, frequency_factor=45.0)
         period = bls_res["best_period"]
         t0 = bls_res["best_t0"]
         dur = bls_res["best_duration"]
